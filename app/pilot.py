@@ -2,19 +2,13 @@
 import argparse
 from datetime import date, datetime, timedelta
 from zoneinfo import ZoneInfo
-from sqlalchemy import Column, Integer, JSON, String, Table, select
+from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from . import main, mailer
 from .sources import collect
+from .database import days, migrate
 
 IST = ZoneInfo("Asia/Kolkata")
-days = Table("pilot_days", main.metadata,
-             Column("day", String(10), primary_key=True),
-             Column("tick", Integer, nullable=False),
-             Column("attempts", JSON, nullable=False),
-             Column("run_id", Integer),
-             Column("delivery", String(30), nullable=False),
-             Column("sends", Integer, nullable=False))
 
 
 def retryable(offer):
@@ -97,7 +91,7 @@ if __name__ == "__main__":
     parser.add_argument("--start", type=date.fromisoformat)
     parser.add_argument("--status", action="store_true")
     args = parser.parse_args()
-    main.metadata.create_all(main.engine)
+    migrate(main.engine)
     if args.status:
         print("Email configured" if mailer.settings(main.root.parent / ".env") else "Email disabled")
         with main.engine.connect() as db:

@@ -7,18 +7,16 @@ from threading import Lock
 
 from fastapi import FastAPI, HTTPException, BackgroundTasks, Request, Response
 from fastapi.responses import FileResponse
-from sqlalchemy import create_engine, MetaData, Table, Column, Integer, JSON, LargeBinary, select
+from sqlalchemy import select
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from .monitor import baseline, compare
 from .report import workbook
 from .sources import collect
+from .database import engine, metadata, migrate, runs
 
 root = Path(__file__).resolve().parent
-engine = create_engine(os.getenv("DATABASE_URL", "sqlite:///" + (root.parent / "monitor.db").as_posix()))
-metadata = MetaData()
-runs = Table("runs", metadata, Column("id", Integer, primary_key=True),
-             Column("snapshot", JSON, nullable=False), Column("xlsx", LargeBinary, nullable=False))
+read_only = os.getenv("READ_ONLY", "false").lower() == "true"
 lock = Lock()
 state = {"running": False, "error": None}
 
@@ -44,7 +42,7 @@ def save(offers, mode, connection=None):
 
 @asynccontextmanager
 async def lifespan(app):
-    metadata.create_all(engine)
+    migrate(engine)
     with engine.connect() as db:
         empty = db.scalar(select(runs.c.id).limit(1)) is None
     if empty:
@@ -54,7 +52,17 @@ async def lifespan(app):
 
 
 app = FastAPI(title="Price Monitor", lifespan=lifespan)
-app.add_middleware(TrustedHostMiddleware, allowed_hosts=["localhost", "127.0.0.1", "testserver"])
+hosts = ["localhost", "127.0.0.1", "testserver"]
+if os.getenv("RENDER_EXTERNAL_HOSTNAME"):
+    hosts.append(os.environ["RENDER_EXTERNAL_HOSTNAME"])
+app.add_middleware(TrustedHostMiddleware, allowed_hosts=hosts)
+
+
+@app.get("/healthz")
+def health():
+    with engine.connect() as db:
+        db.execute(select(runs.c.id).limit(1))
+    return {"status": "ok"}
 
 
 @app.get("/")
@@ -67,7 +75,7 @@ def history():
     with engine.connect() as db:
         items = [{key: run[key] for key in ("id", "mode", "status", "verified", "created")}
                  for run in db.scalars(select(runs.c.snapshot).order_by(runs.c.id.desc()))]
-    return {**state, "runs": items}
+    return {**state, "runs": items, "read_only": read_only}
 
 
 def execute():
@@ -83,7 +91,7 @@ def execute():
 
 @app.post("/api/v1/runs", status_code=202)
 def start(request: Request, tasks: BackgroundTasks):
-    if request.headers.get("X-Price-Monitor") != "local":
+    if read_only or request.headers.get("X-Price-Monitor") != "local":
         raise HTTPException(403, "Use the local dashboard")
     if lock.acquire(blocking=False):
         state.update(running=True, error=None)

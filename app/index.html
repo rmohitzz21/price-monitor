@@ -177,6 +177,7 @@ async function refresh(){
     el('meta').textContent=history?'Saved comparisons and Excel files':result.mode+'   /   '+time(result.rows[0].offers[0].checked)+'   /   Run '+result.id
     el('download').hidden=history
     el('download').href='/api/v1/reports/'+result.id
+    el('check').hidden=data.read_only
     el('check').disabled=data.running
     el('check').textContent=data.running?'Checking stores…':'Run live check'
     el('message').textContent=data.error||(data.running?'Collecting five models from each store. Showing the last saved results.':result.verified<15&&!history?'Missing checks are marked unknown. Previous prices are excluded from this comparison.':'')

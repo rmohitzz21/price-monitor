@@ -1,0 +1,12 @@
+**
+!app/
+!app/*.py
+!app/index.html
+!migrations/
+!migrations/env.py
+!migrations/versions/
+!migrations/versions/*.py
+!requirements.txt
+!alembic.ini
+**/__pycache__/
+**/*.pyc

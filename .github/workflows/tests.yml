@@ -13,3 +13,24 @@ jobs:
           cache: pip
       - run: python -m pip install -r requirements.txt
       - run: python -m unittest -v test_flow test_pilot
+  docker-postgres:
+    runs-on: ubuntu-latest
+    env:
+      POSTGRES_PASSWORD: ci_ephemeral_database
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker compose up --build --wait --wait-timeout 120
+      - name: Verify migration and dashboard
+        run: |
+          docker compose exec -T web python -m alembic check
+          curl -fsS http://127.0.0.1:8010/ | grep -q 'Price Monitor'
+          curl -fsS http://127.0.0.1:8010/api/v1/reports/1 > baseline.xlsx
+          unzip -t baseline.xlsx
+          docker compose exec -T db psql -U monitor -d monitor -c "UPDATE runs SET snapshot = jsonb_set(snapshot::jsonb, '{mode}', '\"Persistence test\"') WHERE id=1"
+      - name: Recreate web and check persisted records
+        run: |
+          docker compose up --force-recreate --no-deps --wait web
+          curl -fsS http://127.0.0.1:8010/api/v1/runs | grep -q 'Persistence test'
+          curl -fsS http://127.0.0.1:8010/api/v1/reports/1 | cmp baseline.xlsx -
+      - if: failure()
+        run: docker compose logs

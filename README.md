@@ -32,6 +32,23 @@ The fixed variant map is in app/sources.py. Shopify prices use paise in these tw
 
 Run offline regression tests with `.venv\Scripts\python.exe -m unittest -v test_flow`. API documentation is at /docs. The POST /api/v1/runs endpoint requires the X-Price-Monitor header set to local.
 
+## Docker and PostgreSQL
+
+With Docker Compose available, stop any local server on port 8010 and run these commands from the repository root in PowerShell. Keep the same URL-safe database password for the lifetime of the volume.
+
+```powershell
+$env:POSTGRES_PASSWORD = Read-Host 'Local database password' -MaskInput
+docker compose up --build --wait
+```
+
+Open http://127.0.0.1:8010/. The database stays on the private Compose network. Run `docker compose down` to stop both services and retain the named PostgreSQL volume. This database starts with sample data. Existing Windows SQLite history and the scheduled task stay local.
+
+Web and pilot startup run Alembic automatically. Back up your database before upgrading. Run `python -m alembic current` to check the revision and `python -m alembic check` to check for schema drift. Set DATABASE_URL in the process environment for PostgreSQL. Both postgresql:// and postgresql+psycopg:// URLs use psycopg 3.
+
+## Render demo
+
+The Render Blueprint in `render.yaml` provisions a separate free Docker web service and PostgreSQL database. The demo exposes sample reports publicly and disables live checks server-side. Keep private data and email credentials out of this database and service. The web process uses the assigned PORT and checks database connectivity at /healthz. Free services can sleep and free databases expire after 30 days. See [Render free service limits](https://render.com/docs/free).
+
 ## Daily pilot on Windows
 
 Run `.\schedule.ps1` to register a 14-day pilot starting tomorrow. Keep the PC powered, online and the Windows account signed in. Locking the screen is fine. Wake timers depend on Windows power settings. The dashboard can be closed. The worker uses the same local monitor.db. Keep the database connection identical for the worker and web process if you switch to PostgreSQL.
