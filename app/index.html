@@ -1,0 +1,202 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Price Monitor — Neo Macro</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;color:#192f3e;background:#f3f6f8;font:14px/1.5 "Segoe UI",Arial,sans-serif}
+header{background:#102b3b;color:white}
+header>div,main,footer{max-width:1380px;margin:auto;padding:0 4%}
+header>div,.row,nav,.tools{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.row,header>div{justify-content:space-between}
+header>div{min-height:74px}
+strong{font-size:19px;letter-spacing:-.6px}
+.logo{display:inline-block;vertical-align:middle;width:26px;height:24px;background:linear-gradient(to top,#67debd 40%,transparent 40%) left/6px 100% no-repeat,linear-gradient(to top,#67debd 70%,transparent 70%) center/6px 100% no-repeat,linear-gradient(#67debd,#67debd) right/6px 100% no-repeat;margin-right:10px}
+nav{gap:4px}
+button,select,input{font:inherit;color:inherit;border:1px solid #ccd6de;background:white;padding:9px 13px;border-radius:7px}
+button,select{cursor:pointer}
+button:hover{background:#e8f3f0}
+button:disabled{opacity:.55;cursor:default}
+nav button,header select{background:transparent;color:#cbdce4;border:0;font-weight:500}
+header select{border:1px solid #516976}
+option{color:#172f40;background:white}
+nav button.active,nav button:hover{background:#284858;color:white}
+.primary,.primary:hover{background:#006d60;color:white;border-color:#006d60}
+.primary:hover{background:#00584d}
+main{padding-top:34px;min-height:660px}
+h1,h2,h3,p{margin:0}
+h1{font-size:31px;letter-spacing:-1px;margin:4px 0}
+h2{font-size:19px}
+h3{font-size:16px}
+p,small,footer{color:#596e7c}
+small{display:block;font-size:12px;margin-top:4px}
+.eyebrow,th{font-size:11px;letter-spacing:1px;font-weight:700;text-transform:uppercase;color:#607585}
+.eyebrow{color:#00796b}
+.box,.stats{background:white;border:1px solid #dce4e8;border-radius:12px;margin-top:23px;overflow:auto}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);padding:21px 0}
+.stats div{padding:0 24px;border-left:1px solid #e2e7e9}
+.stats div:first-child{border:0}
+.stats b{display:block;font-size:28px;line-height:1.3;letter-spacing:-1px}
+.stats span{color:#536979;font-size:13px}
+.pad{padding:20px 23px}
+.tools{gap:8px}
+.tools input{width:180px}
+table{border-collapse:collapse;width:100%;text-align:left;font-variant-numeric:tabular-nums;white-space:nowrap}
+th,td{border-top:1px solid #e4eaed;padding:15px 20px}
+th{background:#f6f8fa}
+td{height:63px}
+.num{text-align:right}
+.tag{display:inline-block;border-radius:6px;font-weight:600;font-size:12px;padding:4px 9px;background:#e8f0fb;color:#28538b}
+.green{background:#daf4e9;color:#00684c}
+.amber{background:#fff0d7;color:#854c00}
+.muted{background:#edf0f3;color:#526576}
+.link,a{border:none;color:#006c65;text-decoration:underline;text-underline-offset:3px;font-weight:600;background:transparent;padding:3px}
+.note{margin-top:16px;color:#516673;line-height:1.6}
+.warning{background:#fff1db;padding:12px 16px;border-radius:7px;margin-top:17px}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.split article{padding:18px;background:#f2f6f8;border-radius:8px;line-height:2}
+.split,dialog .tools,dialog p,.box p{margin-top:14px}
+dialog{width:min(780px,95vw);border:0;border-radius:14px;padding:25px;color:inherit}
+dialog::backdrop{background:#102b3b88}
+dialog table{margin-top:18px}
+dialog td,dialog th{padding:12px}
+footer{display:flex;justify-content:space-between;align-items:center;padding-top:22px;padding-bottom:24px;font-size:12px}
+footer button{font-size:12px}
+#notice{color:#006858;font-weight:600;margin-top:12px}
+label{display:block;margin-top:12px}
+label input{display:block;width:100%;margin:6px 0}
+button:focus-visible,a:focus-visible{outline:3px solid #35b8a5}
+ @media(max-width:950px){header>div{padding-block:12px}
+nav{order:3;width:100%}
+.stats{grid-template-columns:1fr 1fr;gap:16px}
+.split{grid-template-columns:1fr}
+.pad{padding:15px}
+main{padding-top:20px}
+}
+
+
+nav a{color:#cbdce4;text-decoration:none;padding:9px 15px;border-radius:7px}
+nav a.active{background:#284858;color:white}
+.download{text-decoration:none;padding:10px 16px;border-radius:7px}
+.stats div:last-child b{color:#006d60}
+#message:empty{display:none}
+#message{margin-top:16px;background:#fff1db;padding:14px;border-radius:8px}
+#history[hidden],#review[hidden]{display:none}
+td a{display:inline-block}
+dialog{width:min(990px,96vw)}
+#filters{display:flex;gap:8px;flex-wrap:wrap}
+#filters input{width:160px}
+#results td:nth-child(4){font-weight:600}
+#results td:nth-child(4) small{font-weight:400}
+#results td:last-child{text-align:right}
+#results th:last-child{text-align:right}
+@media(max-width:1100px){th,td{padding:12px}}
+</style>
+<header><div><strong><i class="logo"></i>Price Monitor</strong>
+<nav><a href="#daily" id="dailyNav">Daily review</a><a href="#runs" id="runsNav">Runs & reports</a></nav>
+<span>Neo Macro &nbsp; / &nbsp; India</span></div></header>
+<main>
+<div class="row"><div><div class="eyebrow">Neo Macro &nbsp; / &nbsp; VXE R1 series</div>
+<h1 id="title">Daily review</h1><p id="meta">Loading observations…</p></div>
+<div class="tools"><button id="check">Run live check</button><a id="download" class="primary download">Download Excel ↓</a></div></div>
+<div id="message" role="status"></div>
+<section id="review">
+<div class="stats" id="stats"></div>
+<section class="box"><div class="row pad"><h2>Product comparison</h2>
+<div id="filters"><input id="query" type="search" placeholder="Search model" aria-label="Search model">
+<select id="store" aria-label="Best competitor"><option>Best competitor</option><option>GenesisPC</option><option>Meckeys</option></select>
+<select id="stock" aria-label="Your stock"><option>Your stock</option><option>In stock</option><option>Sold out</option><option>Unknown</option></select>
+<select id="reason" aria-label="Reason"><option>All reasons</option><option>Price review</option><option>Restock</option><option>Data issue</option><option>Changed</option><option>No comparison</option></select></div></div>
+<div id="results"></div></section>
+<p class="note">Gap = your listed price minus the lowest available competitor price. Sold-out prices are references for restocking. All models are black.</p>
+</section>
+<section id="history" hidden class="box"></section>
+</main>
+<dialog id="modal"><div class="row"><h2 id="model"></h2><button onclick="this.closest('dialog').close()">Close ×</button></div><div id="evidence"></div></dialog>
+<script>
+const el = id => document.getElementById(id)
+const money = value => value == null ? '—' : (value/100).toLocaleString('en-IN',{style:'currency',currency:'INR'})
+const time = value => new Date(value).toLocaleString('en-IN',{timeZone:'Asia/Kolkata',dateStyle:'medium',timeStyle:'medium'})+' IST'
+const badge = (text,color='') => '<span class="tag '+color+'">'+text+'</span>'
+function table(headers, rows){
+  const head = headers.map(h=>'<th>'+h+'</th>').join('')
+  const body = rows.map(row=>'<tr>'+row.map(cell=>'<td>'+cell+'</td>').join('')+'</tr>').join('')
+  return '<table><thead><tr>'+head+'</tr></thead><tbody>'+body+'</tbody></table>'
+}
+let current, poll, version=0
+function renderRows(){
+  if(!current)return
+  const rows=[]
+  current.rows.forEach((r,i)=>{
+    const own=r.offers[0]
+    if(!('vxe '+r.model.toLowerCase()).includes(el('query').value.trim().toLowerCase()))return
+    if(el('store').selectedIndex && !r.winners.includes(el('store').value))return
+    if(el('stock').selectedIndex && own.stock!==el('stock').value)return
+    if(el('reason').selectedIndex && !r.flags.includes(el('reason').value))return
+    const flags=r.flags.map(f=>badge(f,['Data issue','Price review'].includes(f)?'amber':'')).join(' ')
+    rows.push(['<b>VXE '+r.model+'</b><small>Black</small>',
+      money(own.price)+'<small>'+(own.error||own.stock)+'</small>',
+      money(r.best)+'<small>'+(r.winners.join(' / ')||'No available offer')+'</small>',
+      (r.gap>0?'+':'')+money(r.gap)+'<small>'+(r.pct==null?'':r.pct+'%')+'</small>',
+      flags||'No action','<button class="link" onclick="details('+i+')">Details →</button>'])
+  })
+  el('results').innerHTML=rows.length?table(['Model','Your listing','Best in stock','Gap','Review reason','Evidence'],rows):'<p class="pad">No results. <button onclick="resetFilters()">Clear filters</button></p>'
+}
+function resetFilters(){
+  el('query').value=''
+  for(const id of ['reason','store','stock'])el(id).selectedIndex=0
+  renderRows()
+}
+function details(i){
+  const r=current.rows[i]
+  el('model').textContent='VXE '+r.model+' / Black'
+  el('evidence').innerHTML='<div style="overflow:auto">'+table(['Listing','Price','Availability','Checked','Previous verified','Change'],r.offers.map(o=>[
+    '<a target="_blank" rel="noopener" href="'+o.url+'">'+o.store+' ↗</a>',money(o.price),
+    badge(o.stock,o.error?'amber':o.stock==='In stock'?'green':'muted')+'<small>'+(o.error||'')+'</small>',
+    time(o.checked),o.previous?money(o.previous.price)+' / '+o.previous.stock+'<small>'+time(o.previous.checked)+'</small>':'Baseline',
+    o.change||'—']))+'</div><p>'+(r.best==null?'No eligible competitor price.':r.winners.join(' and ')+' offered the lowest available price at '+money(r.best)+'.')+' '+(i===1?'GenesisPC labels NearLink as R1 N.':'')+'</p>'
+  el('modal').showModal()
+}
+async function api(path,options){
+  const response=await fetch('/api/v1/'+path,options)
+  if(!response.ok)throw Error('Request failed ('+response.status+').')
+  return response.json()
+}
+async function refresh(){
+  clearTimeout(poll)
+  const ticket=++version
+  try{
+    const data=await api('runs')
+    const history=location.hash==='#runs'
+    const selected=data.runs.find(r=>'#run-'+r.id===location.hash)||data.runs[0]
+    const result=await api('comparisons?run_id='+selected.id)
+    if(ticket!==version)return
+    current=result
+    el('review').hidden=history
+    el('history').hidden=!history
+    el('title').textContent=history?'Runs & reports':'Daily review'
+    el('dailyNav').className=history?'':'active'
+    el('runsNav').className=history?'active':''
+    el('meta').textContent=history?'Saved comparisons and Excel files':result.mode+'   /   '+time(result.rows[0].offers[0].checked)+'   /   Run '+result.id
+    el('download').hidden=history
+    el('download').href='/api/v1/reports/'+result.id
+    el('check').disabled=data.running
+    el('check').textContent=data.running?'Checking stores…':'Run live check'
+    el('message').textContent=data.error||(data.running?'Collecting five models from each store. Showing the last saved results.':result.verified<15&&!history?'Missing checks are marked unknown. Previous prices are excluded from this comparison.':'')
+    const count=f=>result.rows.filter(r=>r.flags.includes(f)).length
+    el('stats').innerHTML=[['Verified listings',result.verified+' / 15'],['Price reviews',count('Price review')],['Restock reviews',count('Restock')],['Data issues',count('Data issue')]].map(([label,n])=>'<div><span>'+label+'</span><b>'+n+'</b></div>').join('')
+    el('history').innerHTML=table(['Run','Source','Saved','Coverage','Status','Report'],data.runs.map(r=>['<a href="#run-'+r.id+'">Run '+r.id+'</a>',r.mode,time(r.created),r.verified+' / 15',badge(r.status,r.verified===15?'green':'amber'),'<a href="/api/v1/reports/'+r.id+'">Excel ↓</a>']))
+    renderRows()
+    if(data.running)poll=setTimeout(refresh,1200)
+  }catch(err){el('message').textContent=err.message+' Refresh to reconnect.';el('check').disabled=false}
+}
+el('check').onclick=async()=>{
+  el('check').disabled=true
+  try{
+    await api('runs',{method:'POST',headers:{'X-Price-Monitor':'local'}})
+    history.replaceState(null,'','#daily')
+    resetFilters()
+    await refresh()
+  }catch(err){el('message').textContent=err.message;el('check').disabled=false}
+}
+el('filters').oninput=renderRows
+window.onhashchange=()=>{resetFilters();refresh()}
+refresh()
+</script></html>
